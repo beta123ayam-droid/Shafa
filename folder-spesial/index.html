@@ -110,14 +110,6 @@ body{color:var(--ink);font-family:var(--ui);min-height:100svh;overflow-x:hidden}
 <body>
 <div id="intro" hidden>
   <video id="introVid" playsinline webkit-playsinline preload="auto"></video>
-  <div class="ip" id="ipLandscape" hidden>
-    <svg viewBox="0 0 64 64" aria-hidden="true"><g class="ph"><rect x="20" y="8" width="24" height="48" rx="5"/><path d="M29 50h6"/></g></svg>
-    <p>Putar HP kamu ke posisi <b>landscape</b> (miring) untuk melihat video.</p>
-  </div>
-  <div class="ip ke-potret" id="ipPotret" hidden>
-    <svg viewBox="0 0 64 64" aria-hidden="true"><g class="ph"><rect x="20" y="8" width="24" height="48" rx="5"/><path d="M29 50h6"/></g></svg>
-    <p>Videonya sudah selesai.<small>Putar HP kamu kembali ke posisi <b>potret</b> (tegak) untuk lanjut.</small></p>
-  </div>
   <div class="ip" id="ipTap" hidden>
     <p>Ketuk untuk memutar video</p>
     <button id="ipTapBtn" type="button">Putar</button>
@@ -727,43 +719,28 @@ body{color:var(--ink);font-family:var(--ui);min-height:100svh;overflow-x:hidden}
 })();
 </script>
 <script>
-// Intro: video dulu (wajib landscape), lalu minta HP kembali potret, baru masuk ke tampilan utama.
+// Intro: video diputar dulu (HP tetap potret), lalu masuk ke tampilan utama.
 (function () {
   var C = window.PENGATURAN, box = document.getElementById('intro'), v = document.getElementById('introVid');
-  var pL = document.getElementById('ipLandscape'), pP = document.getElementById('ipPotret'), pT = document.getElementById('ipTap');
-  var fase = 'video', selesai = false;
-  // Hanya HP/tablet (layar sentuh) yang dipaksa mengikuti orientasi; di komputer tidak ada yang bisa diputar.
-  var sentuh = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
-  function landscape() { return innerWidth > innerHeight; }
+  var pT = document.getElementById('ipTap'), selesai = false;
 
   function lanjut() {
     if (selesai) return; selesai = true;
-    removeEventListener('resize', cek); removeEventListener('orientationchange', cek);
     try { v.pause(); } catch (e) {}
     box.hidden = true; window.__introSelesai = true;
     if (window.__mulaiUtama) window.__mulaiUtama();
   }
   function cobaPutar() {
     var p; try { p = v.play(); } catch (e) {}
-    if (p && p.then) p.then(function () { pT.hidden = true; }, function () { if (fase === 'video' && landscape()) pT.hidden = false; });
+    if (p && p.then) p.then(function () { pT.hidden = true; }, function () { pT.hidden = false; });
   }
-  function cek() {
-    if (selesai) return;
-    if (fase === 'video') {
-      if (!landscape()) { v.pause(); v.classList.add('sembunyi'); pT.hidden = true; pL.hidden = false; }
-      else { pL.hidden = true; v.classList.remove('sembunyi'); cobaPutar(); }
-    } else { // fase 'potret': video sudah selesai
-      if (!sentuh || !landscape()) lanjut(); else { pP.hidden = false; }
-    }
-  }
-  v.addEventListener('ended', function () { fase = 'potret'; v.classList.add('sembunyi'); pT.hidden = true; pL.hidden = true; cek(); });
+  v.addEventListener('ended', lanjut);
   v.addEventListener('error', lanjut); // video hilang atau rusak: langsung ke tampilan utama
   document.getElementById('ipTapBtn').onclick = function () { cobaPutar(); };
-  addEventListener('resize', cek); addEventListener('orientationchange', cek);
 
   if (!C.video) { lanjut(); return; }
   box.hidden = false; v.src = C.video;
-  cek();
+  cobaPutar();
 })();
 </script>
 </body>
