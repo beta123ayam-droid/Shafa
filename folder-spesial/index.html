@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Selamat ulang tahun</title>
+<script src="config.js"></script>
+<script src="foto.js"></script>
+<script>
+// Satu-satunya tempat nilai bawaan dan validasi pengaturan. Hasilnya ditulis balik ke
+// window.PENGATURAN, jadi CSS (data-tema) dan skrip utama selalu memakai nilai yang sama.
+(function () {
+  var DEFAULTS = {
+    galeriUrl: 'http://localhost:3000', foto: 'foto.jpg', latar: 'latar.jpg', nama: 'Nama Dia',
+    judul: 'Selamat ulang tahun',
+    pesan: 'Ini hadiah kecil untukmu:\ntempat menyimpan foto-foto yang kamu suka.',
+    tombol: 'Buka galeri', musik: '', video: 'intro.mp4', detail: 0.6, tema: 'hitam-putih', jenisFoto: 'sketsa', garis: 'kontur', kosongkan: [0.26, 0.17, 0.54, 0.36]
+  };
+  // Daftar nilai valid. Jaga sinkron dengan tabel TEMA, JENIS (skrip utama) dan blok CSS [data-tema].
+  var PILIHAN = { tema: ['hitam-putih', 'pastel', 'samudra'], jenisFoto: ['sketsa', 'foto'], garis: ['kontur', 'luar', 'penuh'] };
+  if (!window.PENGATURAN) console.warn('config.js tidak terbaca. Dipakai nilai bawaan.');
+  var P = Object.assign({}, DEFAULTS, window.PENGATURAN || {});
+  Object.keys(PILIHAN).forEach(function (k) {
+    var v = String(P[k]).trim().toLowerCase();
+    if (PILIHAN[k].indexOf(v) < 0) {
+      console.warn(k + ' "' + P[k] + '" tidak dikenal. Pilihan: ' + PILIHAN[k].join(', ') + '. Dipakai: ' + DEFAULTS[k]);
+      v = DEFAULTS[k];
+    }
+    P[k] = v;
+  });
+  var d = (P.detail === '' || P.detail == null) ? NaN : Number(P.detail);
+  P.detail = isFinite(d) ? Math.min(1, Math.max(0, d)) : DEFAULTS.detail;
+  window.PENGATURAN = P;
+  document.documentElement.setAttribute('data-tema', P.tema);
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Cormorant+Garamond:ital,wght@1,500&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{/* dasar = tema pastel; hitam-putih menimpanya lewat [data-tema] di bawah */--bg:#08050f;--ink:#efe6f7;--accent:#f0b6dc;--accent-ink:#2a1030;--glow:rgba(240,182,220,.45);--halo:#170d27;--warn:#f3c7c7;--focus:#fff;--ser:'Cormorant Garamond',Georgia,serif;--hand:'Caveat',cursive;--ui:'DM Sans',system-ui,sans-serif;--paper:#eeeae6}
+:root[data-tema="hitam-putih"]{--bg:#eeeae6;--ink:#17140f;--accent:#17140f;--accent-ink:#f5f2eb;--glow:rgba(0,0,0,0);--halo:#fbf9f4;--warn:#8a2b2b;--focus:#17140f}
+*{box-sizing:border-box}
+html,body{margin:0}
+html{background:var(--bg)}
+body{color:var(--ink);font-family:var(--ui);min-height:100svh;overflow-x:hidden}
+[hidden]{display:none!important}
+#bg{position:fixed;inset:0;z-index:-1;background:var(--paper) center/cover no-repeat}
+.stage{min-height:100svh;display:flex;align-items:center;justify-content:center;text-align:center}
+.frame{position:relative;width:min(100vw,calc(100svh*.558));height:100svh;overflow:hidden}
+.over{position:absolute;left:0;right:0;top:60%;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:2% 22px calc(3% + env(safe-area-inset-bottom,0px));background:radial-gradient(ellipse 64% 58% at 50% 52%,color-mix(in srgb,var(--paper) 92%,transparent) 55%,transparent 100%)}
+#art,#real{position:absolute;left:0;top:5%;display:block;width:100%;height:56%;object-fit:contain;object-position:50% 50%}
+/* di akhir animasi garis, foto aslinya muncul menimpa (multiply: kertas putih tembus pandang) */
+/* foto asli tersingkap dari atas ke bawah (mulai dari muka); sketsa tinggal di bawah garis singkap. --yr = posisi garis singkap (% tinggi gambar) */
+#real{mix-blend-mode:multiply;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,#000 calc(var(--yr,-4)*1%),transparent calc(var(--yr,-4)*1% + 3%));mask-image:linear-gradient(to bottom,#000 calc(var(--yr,-4)*1%),transparent calc(var(--yr,-4)*1% + 3%))}
+#real:not([src]){display:none}
+#art{opacity:.78;-webkit-mask-image:linear-gradient(to bottom,transparent calc(var(--yr,-4)*1%),#000 calc(var(--yr,-4)*1% + 3%));mask-image:linear-gradient(to bottom,transparent calc(var(--yr,-4)*1%),#000 calc(var(--yr,-4)*1% + 3%))}
+.head{opacity:0;transform:translateY(8px);transition:opacity 1s ease,transform 1s ease;filter:drop-shadow(0 0 5px var(--paper)) drop-shadow(0 0 10px var(--paper))}
+.j{display:block;font-family:var(--ser);font-style:italic;font-size:1.05rem;letter-spacing:.04em;opacity:.9}
+.n{display:block;font-family:var(--hand);font-size:clamp(2.3rem,10vw,3.2rem);line-height:1;margin-top:2px;text-shadow:0 0 18px var(--glow)}
+.msg{font-family:var(--ser);font-style:italic;font-size:1.08rem;line-height:1.4;max-width:30ch;margin:0;text-shadow:0 0 5px var(--paper),0 0 10px var(--paper),0 0 18px var(--paper)}
+.w{display:inline-block;opacity:0;filter:blur(6px);transform:translateY(6px);transition:opacity .9s ease,filter .9s ease,transform .9s ease}
+.on .head{opacity:1;transform:none}
+.on .w{opacity:.95;filter:none;transform:none}
+.enter{display:inline-block;margin-top:4px;padding:10px 30px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:.95rem;text-decoration:none;opacity:0;pointer-events:none;transition:opacity .9s ease}
+.btn .enter{opacity:1;pointer-events:auto}
+.enter:hover{filter:brightness(1.08)}
+.enter:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.fast *{transition:none!important}
+.warn{margin:0;max-width:30ch;font-size:.8rem;color:var(--warn)}
+.skip{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;padding:8px 10px;border:0;background:none;color:var(--ink);opacity:.5;font:inherit;font-size:.85rem;cursor:pointer}
+.gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;border:0;background:var(--bg);color:var(--ink);font-family:var(--ser);font-style:italic;font-size:1.6rem;cursor:pointer}
+/* tema samudra: latar hijau-merah yang hidup, gambar orang tetap hitam putih di atas kertas */
+:root[data-tema="samudra"]{--bg:#021f1a;--ink:#eafff6;--accent:#e0364a;--accent-ink:#fff;--glow:rgba(255,100,115,.45);--halo:transparent;--warn:#ffb8b8;--focus:#fff}
+#sea{display:none}
+[data-tema="samudra"] #sea{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:0}
+[data-tema="samudra"] .stage{position:relative;z-index:1}
+[data-tema="samudra"] .skip{z-index:2;color:#fff;opacity:.7}
+[data-tema="samudra"] .frame{background:#f6f3ec;animation:tepi 6s ease-in-out infinite alternate}
+@keyframes tepi{from{box-shadow:0 0 0 2px rgba(20,184,122,.7),0 0 46px rgba(20,184,122,.45),0 18px 50px rgba(0,0,0,.5)}to{box-shadow:0 0 0 2px rgba(224,54,74,.75),0 0 46px rgba(224,54,74,.5),0 18px 50px rgba(0,0,0,.5)}}
+[data-tema="samudra"] .j{color:#d6fff0}
+[data-tema="samudra"] .n{display:inline-block;padding:0 .1em;background:linear-gradient(90deg,#63f7b8,#ff6f80);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+[data-tema="samudra"] .msg{color:#eafff6;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+[data-tema="samudra"] .enter{background:linear-gradient(90deg,#12b676,#e0364a);box-shadow:0 8px 28px rgba(224,54,74,.4)}
+@keyframes warna{to{background-position:300% 0}}
+/* tema hitam-putih: kertas putih, gambar tinta hitam, hanya tulisan yang berwarna */
+[data-tema="hitam-putih"] .j{display:block;width:fit-content;margin:0 auto;color:var(--ink);opacity:1}
+[data-tema="hitam-putih"] .n{display:inline-block;padding:0 .1em;color:var(--ink);text-shadow:none}
+[data-tema="hitam-putih"] .msg .w{color:var(--ink)}
+
+/* ===== intro video: wajib landscape, lalu kembali potret ===== */
+#intro{position:fixed;inset:0;z-index:100;background:#000;color:#fff;font-family:var(--ui);display:grid;place-items:center;overflow:hidden}
+#intro[hidden]{display:none!important}
+#introVid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#introVid.sembunyi{visibility:hidden}
+.ip{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:#000}
+.ip[hidden]{display:none!important}
+.ip p{margin:0;font-size:1.15rem;line-height:1.5;max-width:20em}
+.ip small{display:block;opacity:.6;font-size:.9rem;margin-top:6px}
+.ip svg{width:84px;height:84px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ip .ph{transform-origin:50% 50%;animation:putar 2.4s ease-in-out infinite}
+.ip.ke-potret .ph{animation-name:putarBalik}
+@keyframes putar{0%,15%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@keyframes putarBalik{0%,15%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
+.ip button{border:1px solid #fff;background:none;color:#fff;font:inherit;font-size:1.05rem;padding:12px 26px;border-radius:999px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.ip .ph{animation:none}}
+</style>
+</head>
+<body>
+<div id="intro" hidden>
+  <video id="introVid" playsinline webkit-playsinline preload="auto"></video>
+  <div class="ip" id="ipLandscape" hidden>
+    <svg viewBox="0 0 64 64" aria-hidden="true"><g class="ph"><rect x="20" y="8" width="24" height="48" rx="5"/><path d="M29 50h6"/></g></svg>
+    <p>Putar HP kamu ke posisi <b>landscape</b> (miring) untuk melihat video.</p>
+  </div>
+  <div class="ip ke-potret" id="ipPotret" hidden>
+    <svg viewBox="0 0 64 64" aria-hidden="true"><g class="ph"><rect x="20" y="8" width="24" height="48" rx="5"/><path d="M29 50h6"/></g></svg>
+    <p>Videonya sudah selesai.<small>Putar HP kamu kembali ke posisi <b>potret</b> (tegak) untuk lanjut.</small></p>
+  </div>
+  <div class="ip" id="ipTap" hidden>
+    <p>Ketuk untuk memutar video</p>
+    <button id="ipTapBtn" type="button">Putar</button>
+  </div>
+</div>
+<canvas id="sea" aria-hidden="true"></canvas>
+<div id="bg" aria-hidden="true"></div>
+<main class="stage" id="stage">
+  <div class="frame">
+    <canvas id="art" aria-hidden="true"></canvas>
+    <img id="real" alt="" aria-hidden="true">
+    <div class="over">
+      <div class="head"><span class="j" id="judul"></span><span class="n" id="nama"></span></div>
+      <p class="msg" id="pesan"></p>
+      <a class="enter" id="masuk" href="#"></a>
+      <p class="warn" id="warn" hidden>Alamat galeri belum diatur. Ganti galeriUrl di config.js dengan alamat Vercel galeri.</p>
+    </div>
+  </div>
+</main>
+<button class="skip" id="skip" hidden>Lewati</button>
+<button class="gate" id="gate" hidden>Ketuk untuk mulai</button>
+<audio id="aud" loop preload="auto"></audio>
+
+<script>
+(function () {
+  var C = window.PENGATURAN; // sudah digabung dengan nilai bawaan dan divalidasi di <head>
+
+  var $ = function (id) { return document.getElementById(id); };
+  var LUAR = (C.garis === 'luar' || C.garis === 'kontur') && C.jenisFoto === 'sketsa'; // garis luar (lalu garis dalam) digambar, kemudian foto asli menimpa dari atas ke bawah
+  var KONTUR = C.garis === 'kontur' && C.jenisFoto === 'sketsa', TA = 2.6; // kontur: garis luar selama TA detik, lalu garis dalam
+  var S = 2, TRACE = KONTUR ? 5.8 : LUAR ? 4.2 : 7.5, LEAD = 0.5, HEAD = 0.45, WIPE = 3.2;
+  var PE = TRACE + HEAD + 1.4; // foto asli selesai tersingkap sedikit setelah sketsa selesai, jadi garis sketsa terlihat mendahului
+  var YF = 0.4; // sketsa tergambar dari atas; saat garis sampai di tinggi ini (muka) langsung berganti jadi foto asli
+  // Per jenis gambar: ukuran analisis [lebar, tinggi] (sketsa lebih besar agar arsiran terlihat),
+  // pendeteksi garis, dan polaritas gambar contoh. Menambah jenis baru: tambah satu baris di sini dan namanya di PILIHAN (skrip <head>).
+  // Kontrak detect(gray, W, H, detail) -> { nms: kekuatan garis per piksel, high, low: ambang } atau null.
+  var JENIS = {
+    sketsa: { limit: [560, 1130], detect: inkStrength, tintaDiKertas: true },
+    foto: { limit: [360, 460], detect: edgeStrength, tintaDiKertas: false }
+  };
+  var J = JENIS[C.jenisFoto]; // C.jenisFoto sudah divalidasi di <head>
+  // Warna per tema. Angka 'r,g,b' dipakai di dalam rgba(...)
+  var TEMA = {
+    'hitam-putih': { stops: [[0,0,0],[22,22,22],[48,48,48]], dim: 0.05, glow: '0,0,0', glowCore: '0,0,0', spark: '0,0,0', shimmer: '255,255,255', shimmerAlpha: 0.22, pensil: '34,31,28' },
+    pastel: { stops: [[245,175,220],[210,180,245],[165,205,250]], dim: 0.07, glow: '255,225,250', glowCore: '255,248,253', spark: '255,245,255', shimmer: '255,240,255', shimmerAlpha: 0.6 }
+  };
+  TEMA.samudra = TEMA['hitam-putih']; // gambar tetap hitam putih
+  var TM = TEMA[C.tema]; // C.tema sudah divalidasi di <head>
+  var stage = $('stage'), cv = $('art'), ctx = cv.getContext('2d');
+  var realOK = false, words = 0, run = 0, raf = 0, btnTimer = 0, skipFn = null, lastSrc = null;
+
+  if (C.latar) document.getElementById('bg').style.backgroundImage = 'url("' + C.latar + '")';
+  document.title = C.judul + (C.nama ? ', ' + C.nama : '');
+  $('judul').textContent = C.judul + (C.nama ? ',' : '');
+  $('nama').textContent = C.nama;
+  $('masuk').textContent = C.tombol;
+  $('masuk').href = String(C.galeriUrl).replace(/\/+$/, '') + '/login';
+  if (C.musik) $('aud').src = C.musik;
+  // Tombol yang menuju localhost tidak akan jalan di HP orang lain
+  if (/localhost|127\.0\.0\.1/.test(C.galeriUrl) && !/^(localhost|127\.0\.0\.1)?$/.test(location.hostname) && !window.__pratinjau) {
+    $('warn').hidden = false;
+  }
+
+  // Kalimat: tiap kata jadi satu elemen supaya bisa muncul bergantian
+  (function () {
+    var box = $('pesan'), lines = String(C.pesan || '').split('\n');
+    lines.forEach(function (line, li) {
+      line.split(/\s+/).filter(Boolean).forEach(function (w) {
+        var s = document.createElement('span');
+        s.className = 'w'; s.textContent = w;
+        s.style.transitionDelay = (0.9 + words * 0.32) + 's';
+        box.appendChild(s); box.appendChild(document.createTextNode(' '));
+        words++;
+      });
+      if (li < lines.length - 1) box.appendChild(document.createElement('br'));
+    });
+  })();
+
+  // ---- Palet warna dari tema (pastel: merah muda -> lavender -> biru muda) ----
+  var STOPS = TM.stops, NC = 24, DIM = [], CORE = [];
+  for (var k = 0; k < NC; k++) {
+    var f = k / (NC - 1) * (STOPS.length - 1), i0 = Math.min(Math.floor(f), STOPS.length - 2), u = f - i0, c = [];
+    for (var j = 0; j < 3; j++) c.push(Math.round(STOPS[i0][j] + (STOPS[i0 + 1][j] - STOPS[i0][j]) * u));
+    DIM.push('rgba(' + c.join(',') + ',' + TM.dim + ')'); CORE.push('rgba(' + c.join(',') + ',0.9)');
+  }
+
+  // ---- Gambar contoh (sketsa orang) kalau foto tidak ada ----
+  function sample() {
+    var c = document.createElement('canvas'); c.width = 300; c.height = 360;
+    var g = c.getContext('2d'); var tinta = J.tintaDiKertas;
+    g.fillStyle = tinta ? '#fff' : '#000'; g.fillRect(0, 0, 300, 360);
+    g.strokeStyle = tinta ? '#000' : '#fff'; g.lineWidth = 3; g.lineCap = 'round'; g.lineJoin = 'round';
+    function line(fn) { g.beginPath(); fn(); g.stroke(); }
+    // bahu, leher, kerah
+    line(function () { g.moveTo(18, 360); g.bezierCurveTo(30, 312, 82, 298, 128, 286); });
+    line(function () { g.moveTo(282, 360); g.bezierCurveTo(270, 312, 218, 298, 172, 286); });
+    line(function () { g.moveTo(130, 232); g.lineTo(128, 286); g.moveTo(170, 232); g.lineTo(172, 286); });
+    line(function () { g.moveTo(128, 286); g.quadraticCurveTo(150, 314, 172, 286); });
+    // wajah
+    line(function () { g.moveTo(100, 150); g.bezierCurveTo(98, 214, 125, 242, 150, 242); g.bezierCurveTo(175, 242, 202, 214, 200, 150); });
+    // rambut: lengkung atas, sisi panjang, belahan, helai
+    line(function () { g.moveTo(96, 172); g.bezierCurveTo(66, 56, 234, 56, 204, 172); });
+    line(function () { g.moveTo(96, 172); g.bezierCurveTo(76, 224, 88, 272, 58, 322); });
+    line(function () { g.moveTo(204, 172); g.bezierCurveTo(224, 224, 212, 272, 242, 322); });
+    line(function () { g.moveTo(152, 78); g.bezierCurveTo(112, 90, 100, 128, 100, 152); });
+    line(function () { g.moveTo(152, 78); g.bezierCurveTo(192, 90, 202, 128, 200, 152); });
+    line(function () { g.moveTo(120, 96); g.bezierCurveTo(92, 140, 90, 200, 74, 262); });
+    line(function () { g.moveTo(180, 96); g.bezierCurveTo(208, 140, 210, 200, 226, 262); });
+    // mata, alis, hidung, bibir
+    line(function () { g.arc(128, 170, 9, Math.PI * 1.08, Math.PI * 1.92); });
+    line(function () { g.arc(172, 170, 9, Math.PI * 1.08, Math.PI * 1.92); });
+    line(function () { g.moveTo(112, 150); g.quadraticCurveTo(128, 142, 144, 149); });
+    line(function () { g.moveTo(156, 149); g.quadraticCurveTo(172, 142, 188, 150); });
+    line(function () { g.moveTo(150, 176); g.lineTo(146, 203); g.quadraticCurveTo(150, 207, 156, 203); });
+    line(function () { g.moveTo(134, 220); g.quadraticCurveTo(150, 229, 166, 220); });
+    return c;
+  }
+
+  function blur(a, W, H) {
+    var kk = [1, 4, 6, 4, 1], t = new Float32Array(W * H), o = new Float32Array(W * H), x, y, q, s, xx, yy;
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+      s = 0; for (q = -2; q <= 2; q++) { xx = Math.min(W - 1, Math.max(0, x + q)); s += a[y * W + xx] * kk[q + 2]; }
+      t[y * W + x] = s / 16;
+    }
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+      s = 0; for (q = -2; q <= 2; q++) { yy = Math.min(H - 1, Math.max(0, y + q)); s += t[yy * W + x] * kk[q + 2]; }
+      o[y * W + x] = s / 16;
+    }
+    return o;
+  }
+
+  // ---- Foto -> garis tepi (Sobel + penipisan). Kembalikan kekuatan garis per piksel + ambang ----
+  function edgeStrength(gray, W, H, detail) {
+    var g = blur(gray, W, H), N = W * H, mag = new Float32Array(N), dir = new Uint8Array(N), nms = new Float32Array(N), x, y, i;
+    for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) {
+      i = y * W + x;
+      var gx = -g[i - W - 1] - 2 * g[i - 1] - g[i + W - 1] + g[i - W + 1] + 2 * g[i + 1] + g[i + W + 1];
+      var gy = -g[i - W - 1] - 2 * g[i - W] - g[i - W + 1] + g[i + W - 1] + 2 * g[i + W] + g[i + W + 1];
+      mag[i] = Math.sqrt(gx * gx + gy * gy);
+      var ang = Math.atan2(gy, gx) * 180 / Math.PI; if (ang < 0) ang += 180;
+      dir[i] = (ang < 22.5 || ang >= 157.5) ? 0 : ang < 67.5 ? 1 : ang < 112.5 ? 2 : 3;
+    }
+    var vals = [];
+    for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) {
+      i = y * W + x; var a, b, m = mag[i], dd = dir[i];
+      if (dd === 0) { a = mag[i - 1]; b = mag[i + 1]; }
+      else if (dd === 1) { a = mag[i - W - 1]; b = mag[i + W + 1]; }
+      else if (dd === 2) { a = mag[i - W]; b = mag[i + W]; }
+      else { a = mag[i - W + 1]; b = mag[i + W - 1]; }
+      if (m >= a && m >= b && m > 4) { nms[i] = m; vals.push(m); }
+    }
+    if (vals.length < 60) return null;
+    var sorted = Float32Array.from(vals).sort();
+    var p = Math.min(0.97, Math.max(0.5, 0.93 - 0.3 * detail));
+    var high = sorted[Math.floor(sorted.length * p)];
+    return { nms: nms, high: high, low: high * 0.4 };
+  }
+
+  // ---- Sketsa tinta hitam di kertas putih -> pakai guratannya langsung (makin gelap makin kuat) ----
+  function inkStrength(g, W, H, detail) {
+    var N = W * H, nms = new Float32Array(N), n = 0, i, ink;
+    for (i = 0; i < N; i++) { ink = 255 - g[i]; if (ink > 40) { nms[i] = ink; n++; } }
+    if (n < 60) return null;
+    return { nms: nms, high: 140 - 60 * detail, low: 100 - 60 * detail };
+  }
+
+  // ---- Garis luar: gabungkan semua goresan jadi satu bentuk (siluet), lalu ambil tepinya saja ----
+  function boxCount(b, W, H, r) { // jumlah piksel bernilai 1 di dalam jendela (2r+1)x(2r+1) di sekitar tiap piksel
+    var I = new Int32Array((W + 1) * (H + 1)), o = new Int32Array(W * H), x, y, x0, x1, y0, y1, W1 = W + 1;
+    for (y = 0; y < H; y++) { var row = 0; for (x = 0; x < W; x++) { row += b[y * W + x]; I[(y + 1) * W1 + x + 1] = I[y * W1 + x + 1] + row; } }
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+      x0 = Math.max(0, x - r); x1 = Math.min(W, x + r + 1); y0 = Math.max(0, y - r); y1 = Math.min(H, y + r + 1);
+      o[y * W + x] = I[y1 * W1 + x1] - I[y0 * W1 + x1] - I[y1 * W1 + x0] + I[y0 * W1 + x0];
+    }
+    return o;
+  }
+  function outlineStrength(g, W, H) {
+    var N = W * H, r = Math.max(3, Math.round(W * 0.012)), i, x, y, b = new Uint8Array(N);
+    for (i = 0; i < N; i++) b[i] = (255 - g[i]) > 55 ? 1 : 0;
+    var c = boxCount(b, W, H, r), d = new Uint8Array(N);
+    for (i = 0; i < N; i++) d[i] = c[i] > 0 ? 1 : 0;
+    // simpan hanya gumpalan besar (buang bintik debu)
+    var lab = new Int32Array(N), sizes = [0], q = new Int32Array(N), n = 0, k, h, t, nb, DX8 = [-1, 0, 1, -1, 1, -1, 0, 1], DY8 = [-1, -1, -1, 0, 0, 1, 1, 1];
+    for (i = 0; i < N; i++) {
+      if (!d[i] || lab[i]) continue;
+      n++; var cnt = 0; h = 0; t = 0; q[t++] = i; lab[i] = n;
+      while (h < t) {
+        var pi = q[h++], px = pi % W, py = (pi / W) | 0; cnt++;
+        for (k = 0; k < 8; k++) {
+          var nx = px + DX8[k], ny = py + DY8[k]; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+          nb = ny * W + nx; if (d[nb] && !lab[nb]) { lab[nb] = n; q[t++] = nb; }
+        }
+      }
+      sizes.push(cnt);
+    }
+    if (!n) return null;
+    var big = Math.max.apply(null, sizes), keep = new Uint8Array(n + 1);
+    for (k = 1; k <= n; k++) if (sizes[k] >= big * 0.15) keep[k] = 1;
+    for (i = 0; i < N; i++) d[i] = keep[lab[i]] ? 1 : 0;
+    // isi lubang: semua yang tidak terhubung ke tepi gambar dianggap bagian dalam bentuk
+    var out = new Uint8Array(N); h = 0; t = 0;
+    for (x = 0; x < W; x++) { if (!d[x]) { out[x] = 1; q[t++] = x; } i = (H - 1) * W + x; if (!d[i] && !out[i]) { out[i] = 1; q[t++] = i; } }
+    for (y = 0; y < H; y++) { i = y * W; if (!d[i] && !out[i]) { out[i] = 1; q[t++] = i; } i = y * W + W - 1; if (!d[i] && !out[i]) { out[i] = 1; q[t++] = i; } }
+    while (h < t) {
+      var p2 = q[h++], qx = p2 % W, qy = (p2 / W) | 0;
+      for (k = 0; k < 8; k += 1) {
+        if (k === 0 || k === 2 || k === 5 || k === 7) continue; // 4 arah saja
+        var ax = qx + DX8[k], ay = qy + DY8[k]; if (ax < 0 || ay < 0 || ax >= W || ay >= H) continue;
+        nb = ay * W + ax; if (!d[nb] && !out[nb]) { out[nb] = 1; q[t++] = nb; }
+      }
+    }
+    var f = new Uint8Array(N); for (i = 0; i < N; i++) f[i] = out[i] ? 0 : 1;
+    // kembalikan ke ukuran semula (erosi), lalu ambil tepinya
+    var c2 = boxCount(f, W, H, r), full = (2 * r + 1) * (2 * r + 1), e = new Uint8Array(N);
+    for (i = 0; i < N; i++) e[i] = c2[i] >= full ? 1 : 0;
+    // haluskan bentuknya (buang gerigi kotak): rata-ratakan lalu ambang tengah, dua kali
+    var rs = Math.max(3, Math.round(W * 0.009)), fs = (2 * rs + 1) * (2 * rs + 1), pass, cs;
+    for (pass = 0; pass < 1; pass++) { cs = boxCount(e, W, H, rs); for (i = 0; i < N; i++) e[i] = cs[i] * 2 > fs ? 1 : 0; }
+    var edge = new Uint8Array(N), cntE = 0;
+    for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) {
+      i = y * W + x; if (e[i] && (!e[i - 1] || !e[i + 1] || !e[i - W] || !e[i + W])) { edge[i] = 1; cntE++; }
+    }
+    // buka bagian bawah: gambar memudar di sana, jadi tidak ada garis penutup. Cari ketinggian tempat tepi bawah mulai datar, potong dari situ.
+    var cutY = H, run, best;
+    for (y = Math.floor(H * 0.7); y < H - 2; y++) {
+      run = 0; best = 0;
+      for (x = 1; x < W - 1; x++) { i = y * W + x; if (edge[i] && !e[i + W]) { run++; if (run > best) best = run; } else run = 0; }
+      if (best >= 10) { cutY = y; break; }
+    }
+    if (cutY < H) for (y = cutY - 1; y < H; y++) for (x = 0; x < W; x++) edge[y * W + x] = 0;
+    if (cntE < 60) return null;
+    var c3 = boxCount(edge, W, H, 2), nms = new Float32Array(N); // tebalkan sedikit supaya terlihat jelas
+    for (i = 0; i < N; i++) nms[i] = c3[i] > 0 ? 255 : 0;
+    return { nms: nms, high: 120, low: 60, cutY: cutY };
+  }
+
+  // ---- Tahap gambar: gambar_1, gambar_2, gambar_3 (sketsa pensil yang dikerjakan bertahap), lalu foto asli menimpa ----
+  // Tiap tahap digambar dari guratan pensilnya sendiri. Guratan yang sudah ada di tahap sebelumnya tidak digambar ulang;
+  // garis bantu yang hilang di tahap berikutnya memudar (seperti dihapus). Foto asli (foto.jpg) menimpa setelah tahap terakhir.
+  var TAHAP = ['gambar_1.jpg', 'gambar_2.jpg', 'gambar_3.jpg'];
+  var TH = { mulai: [0, 2.2, 4.4], lama: [1.9, 1.9, 2.3], pudar: 0.7, ambang: 15, minGoresan: 25, dekat: 3 };
+  TH.trace = TH.mulai[2] + TH.lama[2]; // detik saat tahap terakhir selesai digambar
+
+  function boxBlur(a, W, H, r) { // rata-rata jendela (2r+1) x (2r+1), tepi dijepit
+    var w = 2 * r + 1, t = new Float32Array(W * H), o = new Float32Array(W * H), x, y, s, k, b;
+    for (y = 0; y < H; y++) {
+      b = y * W; s = 0; for (k = -r; k <= r; k++) s += a[b + Math.min(W - 1, Math.max(0, k))];
+      for (x = 0; x < W; x++) { t[b + x] = s / w; s += a[b + Math.min(W - 1, x + r + 1)] - a[b + Math.max(0, x - r)]; }
+    }
+    for (x = 0; x < W; x++) {
+      s = 0; for (k = -r; k <= r; k++) s += t[Math.min(H - 1, Math.max(0, k)) * W + x];
+      for (y = 0; y < H; y++) { o[y * W + x] = s / w; s += t[Math.min(H - 1, y + r + 1) * W + x] - t[Math.max(0, y - r) * W + x]; }
+    }
+    return o;
+  }
+  function boxMax(a, W, H, r) { // nilai terbesar di jendela (2r+1) x (2r+1): menghapus garis tipis, tinggal kertasnya
+    var t = new Float32Array(W * H), o = new Float32Array(W * H), x, y, k, m, b, v;
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+      b = y * W; m = 0;
+      for (k = Math.max(0, x - r); k <= Math.min(W - 1, x + r); k++) { v = a[b + k]; if (v > m) m = v; }
+      t[b + x] = m;
+    }
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+      m = 0;
+      for (k = Math.max(0, y - r); k <= Math.min(H - 1, y + r); k++) { v = t[k * W + x]; if (v > m) m = v; }
+      o[y * W + x] = m;
+    }
+    return o;
+  }
+  // Kekuatan guratan pensil per piksel: perkiraan kertas di sekitarnya dikurangi gelapnya piksel. 0 = tidak ada garis.
+  function pensilStrength(g, W, H) {
+    var N = W * H, bg = boxBlur(boxBlur(boxBlur(boxMax(g, W, H, 5), W, H, 8), W, H, 8), W, H, 8), ink = new Float32Array(N), i, v, k;
+    for (i = 0; i < N; i++) { v = bg[i] - g[i]; ink[i] = v > TH.ambang ? v : 0; }
+    // buang bintik serat kertas: gumpalan kecil
+    var lab = new Uint8Array(N), q = new Int32Array(N), DX8 = [-1, 0, 1, -1, 1, -1, 0, 1], DY8 = [-1, -1, -1, 0, 0, 1, 1, 1];
+    for (i = 0; i < N; i++) {
+      if (!ink[i] || lab[i]) continue;
+      var h = 0, t = 0; q[t++] = i; lab[i] = 1;
+      while (h < t) {
+        var pi = q[h++], px = pi % W, py = (pi / W) | 0;
+        for (k = 0; k < 8; k++) {
+          var nx = px + DX8[k], ny = py + DY8[k]; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+          var nb = ny * W + nx; if (ink[nb] && !lab[nb]) { lab[nb] = 1; q[t++] = nb; }
+        }
+      }
+      if (t < TH.minGoresan) for (k = 0; k < t; k++) ink[q[k]] = 0;
+    }
+    return ink;
+  }
+
+  function analyzeTahap(imgs) {
+    var sw = imgs[0].naturalWidth || imgs[0].width, sh = imgs[0].naturalHeight || imgs[0].height, lim = JENIS.sketsa.limit;
+    var sc = Math.min(lim[0] / sw, lim[1] / sh), W = Math.max(40, Math.round(sw * sc)), H = Math.max(40, Math.round(sh * sc)), N = W * H;
+    var oc = document.createElement('canvas'); oc.width = W; oc.height = H;
+    var o = oc.getContext('2d', { willReadFrequently: true });
+    var ink = [], dil = [], s, i, k;
+    for (s = 0; s < imgs.length; s++) {
+      o.fillStyle = '#fff'; o.fillRect(0, 0, W, H); o.drawImage(imgs[s], 0, 0, W, H);
+      var d = o.getImageData(0, 0, W, H).data, g = new Float32Array(N);
+      for (i = 0; i < N; i++) g[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+      var st = pensilStrength(g, W, H), bin = new Uint8Array(N), dl = new Uint8Array(N);
+      for (i = 0; i < N; i++) bin[i] = st[i] > 0 ? 1 : 0;
+      var cn = boxCount(bin, W, H, TH.dekat); for (i = 0; i < N; i++) dl[i] = cn[i] > 0 ? 1 : 0; // area "dekat garis" tahap ini
+      ink.push(st); dil.push(dl);
+    }
+    var X = [], Y = [], T = [], LI = [], AL = [], seen = new Uint8Array(N), DX = [-1, 0, 1, -1, 1, -1, 0, 1], DY = [-1, -1, -1, 0, 0, 1, 1, 1];
+    for (s = 0; s < imgs.length; s++) {
+      // titik baru di tahap ini = guratan yang belum ada di tahap sebelumnya
+      var pick = new Uint8Array(N), n0 = 0;
+      for (i = 0; i < N; i++) if (ink[s][i] > 0 && !(s > 0 && dil[s - 1][i])) { pick[i] = 1; n0++; }
+      if (!n0) continue;
+      var comps = [], mx = 0, t1 = TH.mulai[s], t2 = t1 + TH.lama[s];
+      seen.fill(0);
+      for (i = 0; i < N; i++) {
+        if (!pick[i] || seen[i]) continue;
+        var q = [i], dp = [0], h = 0; seen[i] = 1;
+        while (h < q.length) {
+          var pi = q[h], pd = dp[h], px = pi % W, py = (pi / W) | 0; h++;
+          for (k = 0; k < 8; k++) {
+            var nx = px + DX[k], ny = py + DY[k]; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+            var nb = ny * W + nx; if (pick[nb] && !seen[nb]) { seen[nb] = 1; q.push(nb); dp.push(pd + 1); }
+          }
+        }
+        comps.push({ q: q, dp: dp });
+      }
+      var from = X.length;
+      comps.forEach(function (cp) { // waktu muncul: dari atas ke bawah, dengan sedikit acak per goresan
+        var t0 = Math.random() * 0.15;
+        for (var z = 0; z < cp.q.length; z++) {
+          var p = cp.q[z], yy = (p / W) | 0, t = yy / H * 3.2 + t0 + cp.dp[z] / 4000;
+          if (t > mx) mx = t;
+          var dead = 0; // tahap pertama yang tidak lagi memuat garis ini (0 = bertahan sampai akhir)
+          for (var u = s + 1; u < imgs.length; u++) if (!dil[u][p]) { dead = u; break; }
+          X.push(p % W); Y.push(yy); T.push(t); LI.push(dead);
+          AL.push(Math.round(255 * Math.min(1, Math.max(0.4, 0.35 + ink[s][p] / 80))));
+        }
+      });
+      for (i = from; i < T.length; i++) T[i] = t1 + T[i] / mx * (t2 - t1);
+    }
+    var M = T.length; if (M < 60) return null;
+    var order = new Uint32Array(M); for (i = 0; i < M; i++) order[i] = i;
+    order.sort(function (a, b) { return T[a] - T[b]; });
+    var r = { tahap: true, trace: TH.trace, W: W, H: H, M: M, X: new Uint16Array(M), Y: new Uint16Array(M), T: new Float32Array(M), CI: new Uint8Array(M), K: new Uint8Array(M), LI: new Uint8Array(M), AL: new Uint8Array(M) };
+    for (i = 0; i < M; i++) {
+      var s2 = order[i], tn = T[s2];
+      r.X[i] = X[s2]; r.Y[i] = Y[s2]; r.T[i] = tn; r.LI[i] = LI[s2]; r.AL[i] = AL[s2]; r.CI[i] = Math.min(NC - 1, Math.floor(tn / TH.trace * (NC - 1)));
+    }
+    return r;
+  }
+
+  function analyze(src) {
+    var sw = src.naturalWidth || src.width, sh = src.naturalHeight || src.height;
+    var sc = Math.min(J.limit[0] / sw, J.limit[1] / sh), W = Math.max(40, Math.round(sw * sc)), H = Math.max(40, Math.round(sh * sc)), N = W * H;
+    var oc = document.createElement('canvas'); oc.width = W; oc.height = H;
+    var o = oc.getContext('2d', { willReadFrequently: true }); o.drawImage(src, 0, 0, W, H);
+    var d = o.getImageData(0, 0, W, H).data, g = new Float32Array(N), i, x, y;
+    for (i = 0; i < N; i++) g[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+    // Lapisan garis, masing-masing punya rentang waktu. kontur: garis luar dulu, lalu garis dalam (tepi goresan).
+    var layers = [], cutY = H, kb = C.kosongkan;
+    if (KONTUR) {
+      var ol = outlineStrength(g, W, H); cutY = ol ? ol.cutY : H;
+      layers.push({ f: ol, t1: 0, t2: TA });
+      var ef = edgeStrength(g, W, H, 0.5); // garis tepi tipis; ambang bawah dinaikkan supaya bintik/serabut tidak ikut tersambung
+      if (ef) ef.low = ef.high * 0.8;
+      layers.push({ f: ef, t1: TA - 0.3, t2: TRACE, min: 45, ratio: 5, tebal: 1, inner: 1 });
+    } else layers.push({ f: LUAR ? outlineStrength(g, W, H) : J.detect(g, W, H, C.detail), t1: 0, t2: TRACE });
+
+    var X = [], Y = [], T = [], K = [], seen = new Uint8Array(N), DX = [-1, 0, 1, -1, 1, -1, 0, 1], DY = [-1, -1, -1, 0, 0, 1, 1, 1];
+    layers.forEach(function (L) {
+      var found = L.f; if (!found) return;
+      var nms = found.nms, high = found.high, low = found.low, comps = [], mx = 0, rx = [], ry = [], rt = [], k;
+      seen.fill(0);
+      for (i = 0; i < N; i++) {
+        if (seen[i] || nms[i] < high) continue;
+        var q = [i], dp = [0], h = 0; seen[i] = 1;
+        while (h < q.length) {
+          var pi = q[h], pd = dp[h], px = pi % W, py = (pi / W) | 0; h++;
+          for (var n = 0; n < 8; n++) {
+            var nx = px + DX[n], ny = py + DY[n];
+            if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+            var nb = ny * W + nx;
+            if (!seen[nb] && nms[nb] >= low) { seen[nb] = 1; q.push(nb); dp.push(pd + 1); }
+          }
+        }
+        if (q.length < (L.min || 14)) continue;
+        if (L.ratio) { // buang gumpalan/bintik: goresan harus panjang dan tipis (jumlah piksel dibanding panjang diagonalnya)
+          var x0 = W, x1 = 0, y0 = H, y1 = 0;
+          for (k = 0; k < q.length; k++) { var cx = q[k] % W, cy = (q[k] / W) | 0; if (cx < x0) x0 = cx; if (cx > x1) x1 = cx; if (cy < y0) y0 = cy; if (cy > y1) y1 = cy; }
+          if (q.length > L.ratio * Math.hypot(x1 - x0, y1 - y0)) continue;
+        }
+        comps.push({ q: q, dp: dp });
+      }
+      // Waktu muncul: dari atas ke bawah, dengan sedikit acak per goresan
+      comps.forEach(function (cp) {
+        var t0 = Math.random() * 0.15;
+        for (var z = 0; z < cp.q.length; z++) {
+          var yy = (cp.q[z] / W) | 0, t = yy / H * 3.2 + t0 + cp.dp[z] / 4000;
+          rx.push(cp.q[z] % W); ry.push(yy); rt.push(t);
+          if (t > mx) mx = t;
+        }
+      });
+      for (k = 0; k < rt.length; k++) {
+        if (L.inner) { // garis dalam: tidak di area mata/hidung/mulut/alis (kosongkan) dan tidak di bawah garis luar
+          if (ry[k] >= cutY - 1) continue;
+          if (kb && kb.length === 4 && rx[k] >= kb[0] * W && rx[k] <= kb[2] * W && ry[k] >= kb[1] * H && ry[k] <= kb[3] * H) continue;
+        }
+        X.push(rx[k]); Y.push(ry[k]); K.push(L.tebal ? 1 : 0); T.push(L.t1 + rt[k] / mx * (L.t2 - L.t1)); }
+    });
+    var M = T.length; if (M < 60) return null;
+    var order = new Uint32Array(M); for (i = 0; i < M; i++) order[i] = i;
+    order.sort(function (a, b) { return T[a] - T[b]; });
+    var r = { W: W, H: H, M: M, X: new Uint16Array(M), Y: new Uint16Array(M), T: new Float32Array(M), CI: new Uint8Array(M), K: new Uint8Array(M) };
+    for (i = 0; i < M; i++) {
+      var s2 = order[i], tn = T[s2];
+      r.X[i] = X[s2]; r.Y[i] = Y[s2]; r.K[i] = K[s2]; r.T[i] = tn; r.CI[i] = Math.min(NC - 1, Math.floor(tn / TRACE * (NC - 1)));
+    }
+    // waktu saat garis sampai di tinggi muka (YF): median waktu titik-titik di sekitar tinggi itu
+    var near = []; for (i = 0; i < M; i++) if (Math.abs(r.Y[i] - YF * H) <= 2) near.push(r.T[i]);
+    near.sort(function (a, b) { return a - b; });
+    r.pFace = near.length ? near[near.length >> 1] : YF * TRACE;
+    return r;
+  }
+
+  function loadImg(src) {
+    return new Promise(function (res) {
+      var im = new Image(); im.onload = function () { res(im); }; im.onerror = function () { res(null); }; im.src = src;
+    });
+  }
+
+  function reset() {
+    cancelAnimationFrame(raf); clearTimeout(btnTimer);
+    stage.classList.remove('on', 'btn', 'fast', 'real'); stage.style.removeProperty('--yr'); $('skip').hidden = false;
+  }
+
+  function play(src, gate, tahap) {
+    var id = ++run; reset();
+    var data = null;
+    if (tahap) { try { data = analyzeTahap(tahap); } catch (e) { console.warn('Gambar tahap (gambar_1 sampai gambar_3) tidak bisa dibaca browser. Jalankan npx serve, atau buat ulang gambar.js. Dipakai animasi garis dari foto.', e); } }
+    if (!data) { try { data = analyze(src); } catch (e) { console.warn('Gambar tidak bisa dibaca browser (biasanya karena index.html dibuka langsung dari file). Jalankan npx serve, atau buat ulang foto.js.', e); } }
+    if (!data) { console.warn('Gambar tidak menghasilkan garis. Dipakai gambar contoh. Coba ubah jenisFoto atau detail.'); data = analyze(sample()); }
+    if (!data) { $('warn').textContent = 'Gambar tidak bisa diproses.'; $('warn').hidden = false; stage.classList.add('on', 'btn'); return; }
+    var W = data.W, H = data.H, M = data.M, X = data.X, Y = data.Y, T = data.T, CI = data.CI, K = data.K;
+    var TT = !!data.tahap, TR = TT ? data.trace : TRACE, luar = TT || LUAR; // TT: animasi tiga tahap gambar (gambar_1 sampai gambar_3)
+    cv.width = W * S; cv.height = H * S;
+    var cw = cv.width, ch = cv.height;
+    var base = document.createElement('canvas'); base.width = cw; base.height = ch;
+    var b = base.getContext('2d'); b.globalCompositeOperation = 'lighter';
+    // mode tahap: tiga lapisan (ukuran analisis). 0 = bertahan sampai akhir; 1 dan 2 = garis bantu yang memudar saat tahap 2 dan tahap 3 mulai
+    var LC = [], LX = [];
+    if (TT) for (var li = 0; li < 3; li++) { var lc = document.createElement('canvas'); lc.width = W; lc.height = H; LC.push(lc); LX.push(lc.getContext('2d')); }
+    var appear = 0, settle = 0, t0 = 0, started = false, i;
+    var tw = [];
+    for (i = 0; i < (luar ? 0 : 36); i++) tw.push({ i: Math.floor(M * (0.1 + Math.random() * 0.9)), per: 1.6 + Math.random() * 1.8, ph: Math.random() * 6.28 });
+
+    function drawSettled(n) {
+      if (TT) { // guratan pensil apa adanya: satu piksel analisis dengan kepekatan dari gambar, diperhalus saat diperbesar
+        var l = LX[data.LI[n]]; l.globalAlpha = data.AL[n] / 255;
+        l.fillStyle = TM.pensil ? 'rgb(' + TM.pensil + ')' : CORE[CI[n]]; l.fillRect(X[n], Y[n], 1, 1); return;
+      }
+      var x = X[n] * S, y = Y[n] * S;
+      b.fillStyle = DIM[CI[n]]; b.fillRect(x - 2.5, y - 2.5, 5, 5);
+      var cs = K[n] ? 1.4 : 0.8; b.fillStyle = CORE[CI[n]]; b.fillRect(x - cs, y - cs, cs * 2, cs * 2);
+    }
+    function startText() {
+      if (started) return; started = true; stage.classList.add('on');
+      btnTimer = setTimeout(function () { stage.classList.add('btn'); $('skip').hidden = true; }, (0.9 + words * 0.32 + 0.7) * 1000);
+    }
+    var pF = luar ? TR + HEAD : data.pFace, y0 = luar ? 0 : YF, pEnd = luar ? pF + WIPE : PE, lastYr = null;
+    function lapisan(li, p) { // 1 = terlihat penuh, 0 = sudah terhapus. Garis bantu memudar saat tahap yang menghapusnya mulai
+      if (!li) return 1;
+      var a = 1 - (p - TH.mulai[li]) / TH.pudar; return a < 0 ? 0 : a > 1 ? 1 : a;
+    }
+    function setYr(p) { // posisi garis singkap foto asli (% tinggi): -4 = belum, lalu loncat ke YF saat sampai muka, terus turun
+      if (!realOK) return;
+      var v = -4;
+      if (p === Infinity || p >= pEnd) v = 104;
+      else if (p >= pF) v = (y0 + (1 - y0) * (p - pF) / (pEnd - pF)) * 100;
+      if (v !== lastYr) { lastYr = v; stage.style.setProperty('--yr', v.toFixed(2)); }
+    }
+    skipFn = function () {
+      for (; settle < M; settle++) drawSettled(settle);
+      appear = M; t0 = performance.now() - (LEAD + pEnd + 0.2) * 1000;
+      clearTimeout(btnTimer); stage.classList.add('fast', 'btn'); setYr(Infinity); startText(); $('skip').hidden = true;
+    };
+
+    function frame(now) {
+      if (id !== run) return;
+      var p = (now - t0) / 1000 - LEAD; if (p < 0) p = 0;
+      while (appear < M && T[appear] <= p) appear++;
+      while (settle < appear && T[settle] <= p - HEAD) { drawSettled(settle); settle++; }
+      ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, cw, ch);
+      if (TT) { for (var q = 0; q < 3; q++) { var la = lapisan(q, p); if (la > 0) { ctx.globalAlpha = la; ctx.drawImage(LC[q], 0, 0, cw, ch); } } ctx.globalAlpha = 1; }
+      else ctx.drawImage(base, 0, 0);
+      ctx.globalCompositeOperation = 'lighter';
+      for (i = settle; i < appear; i++) {
+        var a = 1 - (p - T[i]) / HEAD; if (a < 0) a = 0;
+        var x = X[i] * S, y = Y[i] * S;
+        ctx.fillStyle = 'rgba(' + TM.glow + ',' + (0.2 * a).toFixed(3) + ')'; ctx.fillRect(x - 5, y - 5, 10, 10);
+        ctx.fillStyle = 'rgba(' + TM.glowCore + ',' + (0.35 + 0.6 * a).toFixed(3) + ')'; ctx.fillRect(x - 1.4, y - 1.4, 2.8, 2.8);
+      }
+      if (p > TR + HEAD) { // kilau yang bergerak di sepanjang garis
+        var gx = (((p - TR - HEAD) * 0.22) % 1.6 - 0.3) * cw;
+        ctx.globalCompositeOperation = 'source-atop';
+        var gr = ctx.createLinearGradient(gx - 70 * S, 0, gx + 70 * S, ch * 0.45);
+        gr.addColorStop(0, 'rgba(' + TM.shimmer + ',0)'); gr.addColorStop(0.5, 'rgba(' + TM.shimmer + ',' + TM.shimmerAlpha + ')'); gr.addColorStop(1, 'rgba(' + TM.shimmer + ',0)');
+        ctx.fillStyle = gr; ctx.fillRect(0, 0, cw, ch);
+        ctx.globalCompositeOperation = 'lighter';
+      }
+      for (var z = 0; z < tw.length; z++) { // bintang kecil berkelip
+        var s = tw[z]; if (s.i >= appear) continue;
+        var v = 0.5 + 0.5 * Math.sin(6.283 * p / s.per + s.ph); v = v * v * v;
+        if (v < 0.04) continue;
+        var sx = X[s.i] * S, sy = Y[s.i] * S, r = (2 + v * 7) * S * 0.5;
+        ctx.fillStyle = 'rgba(' + TM.spark + ',' + v.toFixed(3) + ')';
+        ctx.fillRect(sx - r, sy - 0.6, r * 2, 1.2); ctx.fillRect(sx - 0.6, sy - r, 1.2, r * 2);
+      }
+      setYr(p);
+      if (p > TR - 0.8) startText();
+      raf = requestAnimationFrame(frame);
+    }
+
+    function begin() {
+      t0 = performance.now(); raf = requestAnimationFrame(frame);
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) skipFn();
+    }
+    if (gate && C.musik) {
+      $('gate').hidden = false;
+      $('gate').onclick = function () { $('gate').hidden = true; $('aud').play().catch(function () {}); begin(); };
+    } else begin();
+  }
+
+  $('skip').onclick = function () { if (skipFn) skipFn(); };
+  // Hook untuk halaman pratinjau: window.__ulang(gambar) memutar ulang animasi; window.__pratinjau menyembunyikan peringatan localhost.
+  window.__ulang = function (im) { if (im) lastSrc = im; play(lastSrc || sample(), false, im ? null : tahapGbr); };
+
+  // Dibuka langsung dari file (file://): browser memblokir foto.jpg, jadi pakai salinannya di foto.js
+  // Tiga gambar tahap dimuat dulu (di file:// lewat salinannya di gambar.js); kalau ada yang tidak ada, dipakai animasi garis dari foto.
+  var tahapGbr = null;
+  function muatTahap() {
+    var daftar = location.protocol === 'file:' ? new Promise(function (res) {
+      var sc = document.createElement('script'); sc.src = 'gambar.js';
+      sc.onload = function () { res(window.GAMBAR_DATA || []); }; sc.onerror = function () { res([]); }; document.head.appendChild(sc);
+    }) : Promise.resolve([]);
+    return daftar.then(function (d) {
+      return Promise.all(TAHAP.map(function (f, k) { return loadImg(d[k] || f); }));
+    }).then(function (ims) { return ims.every(Boolean) ? ims : null; });
+  }
+  Promise.all([loadImg(location.protocol === 'file:' && window.FOTO_DATA ? window.FOTO_DATA : C.foto), muatTahap()]).then(function (hasil) {
+    var im = hasil[0]; tahapGbr = hasil[1];
+    realOK = !!im && C.tema !== 'pastel'; if (realOK) $('real').src = im.src; lastSrc = im || sample();
+    // animasi utama baru mulai setelah intro video selesai (lihat skrip intro di bawah)
+    var mulai = function () { play(lastSrc, true, tahapGbr); };
+    if (window.__introSelesai) mulai(); else window.__mulaiUtama = mulai;
+  });
+})();
+</script>
+<script>
+// Latar samudra hijau-merah: gradasi, gumpalan cahaya, sinar, ombak, gelembung (hanya jalan di tema samudra)
+(function () {
+  var cv = document.getElementById('sea');
+  if (!cv || document.documentElement.getAttribute('data-tema') !== 'samudra') return;
+  var g = cv.getContext('2d'), W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1), i, raf = 0;
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size() { W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0); if (still) draw(0); }
+  var bub = [];
+  for (i = 0; i < 48; i++) bub.push({ x: Math.random(), y: Math.random(), r: 1.5 + Math.random() * 5.5, v: .03 + Math.random() * .07, ph: Math.random() * 6.28, red: Math.random() < .35 });
+  var BL = [{ c: '20,184,122', p: 0, q: 1, s: 1 }, { c: '224,54,74', p: 2, q: 3, s: .8 }, { c: '30,210,160', p: 4, q: 5, s: 1.2 }, { c: '255,90,110', p: 1, q: 2, s: .9 }];
+  var WV = [{ y: .62, a: 22, l: .006, s: .0006, c: '10,120,86,.28' }, { y: .70, a: 28, l: .0045, s: -.0005, c: '180,30,55,.30' }, { y: .78, a: 24, l: .0075, s: .0008, c: '16,160,110,.30' }, { y: .87, a: 30, l: .005, s: -.0007, c: '200,40,70,.40' }];
+  function draw(t) {
+    var gr = g.createLinearGradient(0, 0, 0, H), x, y, k;
+    gr.addColorStop(0, '#021f1a'); gr.addColorStop(.55, '#04302a'); gr.addColorStop(1, '#2b0612');
+    g.globalCompositeOperation = 'source-over'; g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'lighter';
+    var R = Math.max(W, H) * .55;
+    BL.forEach(function (b) {
+      var bx = W * (.5 + .4 * Math.sin(t * .0002 * b.s + b.p)), by = H * (.5 + .4 * Math.cos(t * .00016 * b.s + b.q));
+      var rg = g.createRadialGradient(bx, by, 0, bx, by, R);
+      rg.addColorStop(0, 'rgba(' + b.c + ',.22)'); rg.addColorStop(1, 'rgba(' + b.c + ',0)');
+      g.fillStyle = rg; g.fillRect(0, 0, W, H);
+    });
+    for (k = 0; k < 5; k++) { // sinar cahaya dari permukaan
+      x = W * (.08 + k * .22) + Math.sin(t * .0003 + k) * 40;
+      g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 70, 0); g.lineTo(x + 300, H * .85); g.lineTo(x + 120, H * .85); g.closePath();
+      g.fillStyle = 'rgba(120,255,200,' + (.035 + .02 * Math.sin(t * .0005 + k * 2)).toFixed(3) + ')'; g.fill();
+    }
+    g.globalCompositeOperation = 'source-over';
+    WV.forEach(function (w) {
+      g.beginPath(); g.moveTo(0, H);
+      for (x = 0; x <= W + 8; x += 8) {
+        y = H * w.y + Math.sin(x * w.l + t * w.s) * w.a + Math.sin(x * w.l * 2.3 + t * w.s * 1.7) * w.a * .4;
+        g.lineTo(x, y);
+      }
+      g.lineTo(W, H); g.closePath(); g.fillStyle = 'rgba(' + w.c + ')'; g.fill();
+    });
+    bub.forEach(function (b) {
+      var px = (b.x + Math.sin(t * .0008 + b.ph) * .015) * W, py = (((b.y - t * b.v * .001) % 1) + 1) % 1 * H;
+      g.beginPath(); g.arc(px, py, b.r, 0, 6.283);
+      g.fillStyle = b.red ? 'rgba(255,90,110,.10)' : 'rgba(120,255,200,.09)'; g.fill();
+      g.strokeStyle = b.red ? 'rgba(255,130,145,.5)' : 'rgba(160,255,220,.5)'; g.lineWidth = 1; g.stroke();
+      g.beginPath(); g.arc(px - b.r * .3, py - b.r * .3, b.r * .35, 3.4, 4.7);
+      g.strokeStyle = 'rgba(255,255,255,.55)'; g.stroke();
+    });
+  }
+  function loop(t) { draw(t); raf = requestAnimationFrame(loop); }
+  size(); addEventListener('resize', size);
+  if (!still) raf = requestAnimationFrame(loop);
+})();
+</script>
+<script>
+// Intro: video dulu (wajib landscape), lalu minta HP kembali potret, baru masuk ke tampilan utama.
+(function () {
+  var C = window.PENGATURAN, box = document.getElementById('intro'), v = document.getElementById('introVid');
+  var pL = document.getElementById('ipLandscape'), pP = document.getElementById('ipPotret'), pT = document.getElementById('ipTap');
+  var fase = 'video', selesai = false;
+  // Hanya HP/tablet (layar sentuh) yang dipaksa mengikuti orientasi; di komputer tidak ada yang bisa diputar.
+  var sentuh = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  function landscape() { return innerWidth > innerHeight; }
+
+  function lanjut() {
+    if (selesai) return; selesai = true;
+    removeEventListener('resize', cek); removeEventListener('orientationchange', cek);
+    try { v.pause(); } catch (e) {}
+    box.hidden = true; window.__introSelesai = true;
+    if (window.__mulaiUtama) window.__mulaiUtama();
+  }
+  function cobaPutar() {
+    var p; try { p = v.play(); } catch (e) {}
+    if (p && p.then) p.then(function () { pT.hidden = true; }, function () { if (fase === 'video' && landscape()) pT.hidden = false; });
+  }
+  function cek() {
+    if (selesai) return;
+    if (fase === 'video') {
+      if (!landscape()) { v.pause(); v.classList.add('sembunyi'); pT.hidden = true; pL.hidden = false; }
+      else { pL.hidden = true; v.classList.remove('sembunyi'); cobaPutar(); }
+    } else { // fase 'potret': video sudah selesai
+      if (!sentuh || !landscape()) lanjut(); else { pP.hidden = false; }
+    }
+  }
+  v.addEventListener('ended', function () { fase = 'potret'; v.classList.add('sembunyi'); pT.hidden = true; pL.hidden = true; cek(); });
+  v.addEventListener('error', lanjut); // video hilang atau rusak: langsung ke tampilan utama
+  document.getElementById('ipTapBtn').onclick = function () { cobaPutar(); };
+  addEventListener('resize', cek); addEventListener('orientationchange', cek);
+
+  if (!C.video) { lanjut(); return; }
+  box.hidden = false; v.src = C.video;
+  cek();
+})();
+</script>
+</body>
+</html>
