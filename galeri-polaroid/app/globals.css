@@ -264,3 +264,34 @@ body {
   font-size: 0.9rem;
   opacity: 0.8;
 }
+
+/* Pencarian, filter jenis, video dan dokumen */
+.tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 18px; }
+.tools input[type='search'] {
+  flex: 1 1 220px; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.06); color: inherit; font: inherit;
+}
+.chips { display: flex; gap: 8px; }
+.chip {
+  padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.3);
+  background: transparent; color: inherit; font: inherit; cursor: pointer;
+}
+.chip.on { background: var(--accent); border-color: var(--accent); color: #111; }
+.thumbwrap { position: relative; display: block; }
+.thumbwrap img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #ddd; }
+.thumbwrap.nothumb {
+  aspect-ratio: 1 / 1; display: grid; place-content: center; gap: 6px; background: #e8e4da; color: #333;
+}
+.ficon { font-size: 3rem; line-height: 1; }
+.fext { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; opacity: 0.6; }
+.play {
+  position: absolute; inset: 0; margin: auto; width: 52px; height: 52px; border-radius: 50%;
+  display: grid; place-items: center; background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 1.3rem; padding-left: 4px;
+}
+.big video { display: block; max-width: 100%; max-height: 64vh; margin: 0 auto; background: #000; }
+.filebox { padding: 24px 12px; word-break: break-word; }
+.filebox p { margin: 8px 0 0; }
+.actions a.btn {
+  padding: 8px 16px; border-radius: 6px; border: 1px solid rgba(0, 0, 0, 0.25);
+  color: var(--ink); text-decoration: none; font: inherit;
+}

@@ -1,40 +1,45 @@
-# Galeri Foto Polaroid (Login + ImageKit)
+# Galeri Shafa (Telegram + Vercel)
 
-Next.js, halaman login, dan foto disimpan di ImageKit (paket gratis).
-Daftar foto hanya bisa dibaca setelah login.
+Login tetap sama. File (foto, video, dokumen, maks. 100 MB per file) disimpan di
+channel Telegram lewat bot, lalu otomatis disalin ke channel backup. Daftar file
+disimpan di Vercel Blob (hanya metadata, bukan isi file).
 
-## 1. Siapkan ImageKit
-1. Masuk ke imagekit.io > **Developer options** (atau API keys).
-2. Salin **Public key** dan **Private key**.
-3. Tidak perlu membuat folder atau mengatur CORS: folder `/galeri` dibuat
-   otomatis saat foto pertama diunggah.
+## Cara kerja singkat
+- Browser memotong file jadi bagian 4 MB (batas request Vercel ±4,5 MB). Tiap bagian
+  dikirim ke `/api/upload/part`, lalu dikirim bot ke channel utama sebagai satu pesan.
+- `/api/upload/finish` meminta Telegram menyalin pesan ke channel backup
+  (`copyMessages`, tanpa unggah ulang) dan menulis indeks.
+- `/api/file/<id>` menyambung bagian-bagiannya lagi saat dilihat atau diunduh,
+  mendukung Range (video bisa digeser). Thumbnail dibuat di browser.
+- Enam channel: `MAIN` dan `BACKUP` untuk masing-masing foto, video, dan file.
 
-Paket gratis: bandwidth 20 GB/bulan dan penyimpanan 3 GB. Dinding foto memakai
-thumbnail kecil supaya bandwidth hemat. Ukuran maksimal 25 MB per foto.
+## Pemasangan
+1. **Bot**: di Telegram buka @BotFather, kirim `/newbot`, simpan tokennya.
+2. **Admin channel**: jadikan bot admin di keenam channel dengan izin
+   *Post messages* dan *Delete messages*.
+3. **ID channel**: kirim satu pesan di tiap channel, lalu buka di browser
+   `https://api.telegram.org/bot<TOKEN>/getUpdates` dan catat `chat.id`
+   (berawalan `-100`). Jangan kirim token ke siapa pun atau ke chat AI.
+4. **Blob**: di Vercel buka proyek galeri, Storage, Create, Blob, lalu hubungkan
+   ke proyek. `BLOB_READ_WRITE_TOKEN` terisi otomatis.
+5. **Environment Variables** (lihat `.env.example`): `LOGIN_PASSWORD`, `SESSION_SECRET`,
+   `TG_BOT_TOKEN`, `TG_MAIN_PHOTO`, `TG_MAIN_VIDEO`, `TG_MAIN_FILES`,
+   `TG_BACKUP_PHOTO`, `TG_BACKUP_VIDEO`, `TG_BACKUP_FILES`. Variabel `IMAGEKIT_*`
+   tidak dipakai lagi. Redeploy setelah mengisi.
 
-## 2. Deploy ke Vercel
-1. Push folder ini ke GitHub, lalu Import di vercel.com.
-2. Settings > Environment Variables, isi variabel di `.env.example`:
-   `IMAGEKIT_PUBLIC_KEY`, `IMAGEKIT_PRIVATE_KEY`, `LOGIN_PASSWORD`,
-   `SESSION_SECRET` (acak 32+ karakter, `openssl rand -hex 32`), dan
-   `LOGIN_USERNAME` (boleh dikosongkan untuk login satu kolom).
-   Variabel `R2_...` dari versi lama sudah tidak dipakai, hapus saja.
-3. Redeploy supaya variabel terbaca.
+## Batas yang perlu diketahui
+- Bot hanya boleh mengunduh file sampai 20 MB, makanya file dipecah jadi bagian 4 MB.
+- Hapus: indeks langsung dihapus; pesan di channel utama dihapus sebisanya
+  (Telegram bisa menolak menghapus pesan lama). Salinan di channel backup tidak dihapus.
+- Telegram membatasi kecepatan kirim (sekitar 20 pesan/menit ke satu channel). File 100 MB
+  (25 bagian) bisa memakan beberapa menit; bagian yang kena batas diulang otomatis.
+- Backup ada di akun Telegram yang sama, jadi bukan cadangan yang sepenuhnya terpisah.
+- File dengan ekstensi berbahaya (.exe, .html, .svg, .js, dll.) ditolak, dan file selain
+  foto/video/PDF selalu diunduh, tidak dibuka di browser.
 
-## Jalankan di komputer
+## Uji lokal tanpa Telegram asli
     npm install
-    cp .env.example .env.local   # lalu isi nilainya
-    npm run dev
-
-## Catatan keamanan
-- Foto di ImageKit bersifat publik bagi yang tahu link persisnya. Nama file
-  memuat kode acak 12 karakter sehingga tidak bisa ditebak, dan daftar foto
-  hanya muncul setelah login. Tapi kalau seseorang menyalin link sebuah foto,
-  link itu bisa dibuka tanpa login.
-- Keterangan foto disimpan di nama file (maks. 40 huruf/angka, tanpa aksen).
-- Format: JPG, PNG, WebP, GIF.
-
-## Halaman pembukaan (opsional)
-Folder `folder-spesial` (sejajar dengan folder ini) berisi halaman pembukaan.
-Isi `LANDING_URL` dengan alamatnya supaya pengunjung tanpa login diarahkan
-ke sana dulu.
+    node test/run-mock.mjs &          # Telegram palsu di port 9911
+    # set env: TG_API_BASE=http://localhost:9911 TG_BOT_TOKEN=TESTTOKEN SHAFA_STORE_DIR=/tmp/shafa
+    # dan TG_* channel, SESSION_SECRET, LOGIN_PASSWORD, lalu: npx next dev -p 3010
+    node test/e2e.mjs                 # 34 pemeriksaan
