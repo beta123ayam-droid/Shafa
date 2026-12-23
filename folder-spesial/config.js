@@ -6,7 +6,7 @@ window.PENGATURAN = {
   // misalnya https://galeri-foto.vercel.app
   // (localhost hanya jalan di komputer yang sedang menjalankan galeri).
   // Tes di komputer: http://localhost:3000
-  galeriUrl: 'https://shafa-galeri-polaroid.vercel.app',
+  galeriUrl: 'https://shafa-galeri-test.vercel.app/',
 
   // Foto yang diubah jadi gambar garis. Taruh file-nya di folder ini.
   // Kalau file tidak ada, yang tampil sketsa orang contoh.
